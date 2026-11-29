@@ -4,11 +4,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   css: ['~/assets/css/reset.css', '~/assets/css/main.css'],
   nitro: {
-    azure: {
-      config: {
-        platform: { apiRuntime: 'node:22' }
-      }
-    }
+    preset: 'azure_swa'
   },
   runtimeConfig: {
     backendApiBase: '',
