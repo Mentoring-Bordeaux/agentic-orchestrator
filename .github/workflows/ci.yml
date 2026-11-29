@@ -64,7 +64,7 @@ jobs:
           docker push ${{ vars.AZURE_ACR_NAME }}.azurecr.io/backend:latest
 
   frontend:
-    name: Frontend (Nuxt) - Build & Push Image
+    name: Frontend (Nuxt) - Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -86,21 +86,3 @@ jobs:
 
       - name: Build
         run: npm run build
-
-      - name: Azure Login with OIDC
-        if: github.event_name == 'workflow_dispatch'
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Build and Push Frontend Image to ACR
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          az acr login --name ${{ vars.AZURE_ACR_NAME }}
-          docker build \
-            -t ${{ vars.AZURE_ACR_NAME }}.azurecr.io/frontend:${{ github.run_id }} \
-            -t ${{ vars.AZURE_ACR_NAME }}.azurecr.io/frontend:latest .
-          docker push ${{ vars.AZURE_ACR_NAME }}.azurecr.io/frontend:${{ github.run_id }}
-          docker push ${{ vars.AZURE_ACR_NAME }}.azurecr.io/frontend:latest

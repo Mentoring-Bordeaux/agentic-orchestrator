@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   deploy-application:
-    name: Deploy Containers to Azure Container Apps
+    name: Deploy Backend to Azure Container Apps
     runs-on: ubuntu-latest
 
     steps:
@@ -34,10 +34,3 @@ jobs:
           resourceGroup: ${{ vars.AZURE_RESOURCE_GROUP }}
           imageToDeploy: ${{ vars.AZURE_ACR_NAME }}.azurecr.io/backend:${{ inputs.release_tag }}
 
-      - name: Deploy Frontend Container App
-        uses: azure/container-apps-deploy-action@v2
-        with:
-          acrName: ${{ vars.AZURE_ACR_NAME }}
-          containerAppName: ${{ vars.AZURE_FRONTEND_CONTAINER_APP }}
-          resourceGroup: ${{ vars.AZURE_RESOURCE_GROUP }}
-          imageToDeploy: ${{ vars.AZURE_ACR_NAME }}.azurecr.io/frontend:${{ inputs.release_tag }}

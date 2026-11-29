@@ -2,8 +2,15 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  nitro: {
+    azure: {
+      config: {
+        platform: { apiRuntime: 'node:22' }
+      }
+    }
+  },
   runtimeConfig: {
-    // Adresse de l'API backend, qui sera utilisée dans le code du frontend pour effectuer des requêtes HTTP.
-    backendApiBase: 'http://localhost:5149'
+    backendApiBase: '',
+    public: { apiBase: '' }
   }
 })
