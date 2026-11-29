@@ -10,5 +10,8 @@ export default defineNuxtConfig({
       }
     }
   },
-  runtimeConfig: { public: { apiBase: '' } }
+  runtimeConfig: {
+    backendApiBase: '',
+    public: { apiBase: '' }
+  }
 })
