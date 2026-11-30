@@ -7,6 +7,7 @@
     <nav class="nav">
       <NuxtLink to="/" class="nav-link">Home</NuxtLink>
       <NuxtLink to="/about" class="nav-link">About</NuxtLink>
+      <NuxtLink to="/tickets" class="nav-link">Tickets</NuxtLink>
     </nav>
   </header>
 </template>
