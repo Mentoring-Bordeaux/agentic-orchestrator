@@ -1,13 +1,15 @@
+using AgenticOrchestrator.Workflow;
+
 namespace Api.Workflow;
 
 public static class WorkflowEndpoints
 {
     public static IServiceCollection AddWorkflow(this IServiceCollection services)
     {
-        services.AddSingleton<IAnalysisAgent, FakeAnalysisAgent>();
-        services.AddSingleton<IPlanningAgent, FakePlanningAgent>();
-        services.AddSingleton<IImplementationAgent, FakeImplementationAgent>();
-        services.AddSingleton<IReviewAgent, FakeReviewAgent>();
+        services.AddSingleton<IAnalystAgent, FakeAnalystAgent>();
+        services.AddSingleton<IPlannerAgent, FakePlannerAgent>();
+        services.AddSingleton<IDeveloperAgent, FakeDeveloperAgent>();
+        services.AddSingleton<IReviewerAgent, FakeReviewerAgent>();
         services.AddSingleton<ITicketWorkflow, SequentialWorkflow>();
 
         return services;
@@ -25,7 +27,13 @@ public static class WorkflowEndpoints
                 });
             }
 
+            // Le formulaire /tickets n'envoie pas d'Id : l'API en génère un.
+            var id = string.IsNullOrWhiteSpace(request.Id)
+                ? $"TICKET-{Guid.NewGuid():N}"[..12]
+                : request.Id.Trim();
+
             var ticket = new Ticket(
+                id,
                 request.Title.Trim(),
                 request.Description?.Trim() ?? string.Empty,
                 request.AcceptanceCriteria ?? []);

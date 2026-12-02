@@ -1,5 +1,5 @@
 using System.Text.Json;
-using AgenticOrchestrator.Workflow.ConsoleRunner.Temporary;
+using AgenticOrchestrator.Workflow;
 
 if (args.Length > 1)
 {
@@ -49,10 +49,10 @@ try
     }
 
     var workflow = new SequentialWorkflow(
-        new FakeAnalysisAgent(),
-        new FakePlanningAgent(),
-        new FakeImplementationAgent(),
-        new FakeReviewAgent());
+        new FakeAnalystAgent(),
+        new FakePlannerAgent(),
+        new FakeDeveloperAgent(),
+        new FakeReviewerAgent());
 
     var result = await workflow.RunAsync(ticket);
 
