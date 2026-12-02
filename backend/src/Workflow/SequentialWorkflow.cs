@@ -1,6 +1,7 @@
 namespace AgenticOrchestrator.Workflow;
 
-// Enchaînement séquentiel des quatre étapes ; l'issue #26 fournira l'orchestration de production.
+// Enchaînement séquentiel requis par l'issue #26 : analyst -> planner -> developer -> reviewer,
+// chaque étape recevant la sortie de l'étape précédente.
 public sealed class SequentialWorkflow(
     IAnalystAgent analystAgent,
     IPlannerAgent plannerAgent,
