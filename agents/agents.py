@@ -8,16 +8,30 @@ if os.getenv("FOUNDRY_PROJECT_ENDPOINT"):
     from agent_framework.foundry import FoundryChatClient
     from azure.identity import AzureCliCredential
 
+    MODEL = os.environ["FOUNDRY_MODEL"]
+    BACKEND = f"Foundry (cloud) - deployment '{MODEL}'"
+    HINTS = {
+        "404": f"Deployment '{MODEL}' not found: FOUNDRY_MODEL in .env must match the name in Foundry > Models > Deployments.",
+        "401": "Not authenticated: run 'az login' (and check 'az account show').",
+        "403": "Access denied: your account needs the 'Foundry User' role on the Foundry resource.",
+        "429": "Rate limit or quota reached: wait a bit and retry.",
+    }
     client = FoundryChatClient(
         project_endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"],
-        model=os.environ["FOUNDRY_MODEL"],
+        model=MODEL,
         credential=AzureCliCredential(),
     )
     OPTIONS = {"max_tokens": 4096}
 else:
     from agent_framework.ollama import OllamaChatClient
 
-    client = OllamaChatClient(model=os.getenv("OLLAMA_MODEL", "qwen2.5:3b"))
+    MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+    BACKEND = f"Ollama (local) - model '{MODEL}'"
+    HINTS = {
+        "connect": "Ollama server is not running: start it with 'ollama ps' (or 'ollama serve').",
+        "not found": f"Model '{MODEL}' is not downloaded: run 'ollama pull {MODEL}'.",
+    }
+    client = OllamaChatClient(model=MODEL)
     # Small local models can loop forever: cap the answer and widen the context (default 4096).
     OPTIONS = {"max_tokens": 2048, "num_ctx": 8192}
 
@@ -120,8 +134,33 @@ def show(name, text):
     print(f"\n\033[1;{COLORS[name]}m=== {name} ===\033[0m\n{text}")
 
 
+def show_error(error):
+    message = str(error)
+    hint = next((h for key, h in HINTS.items() if key in message.lower()), None)
+    print(f"\n\033[1;31m[{BACKEND}] Error:\033[0m {hint or message}")
+
+
+async def run_pipeline(ticket, sessions):
+    analysis = await analyst.run(ticket, session=sessions["Analyst"])
+    show("Analyst", analysis.text)
+
+    plan = await planner.run(analysis.text, session=sessions["Planner"])
+    show("Planner", plan.text)
+
+    code = await implementer.run(plan.text, session=sessions["Implementer"])
+    show("Implementer", code.text)
+
+    # The reviewer needs the original ticket, not only the code, to judge adequacy.
+    review = await reviewer.run(
+        f"Original ticket:\n{ticket}\n\nCode to review:\n{code.text}",
+        session=sessions["Reviewer"],
+    )
+    show("Reviewer", review.text)
+
+
 async def main():
     sessions = {agent.name: agent.create_session() for agent in AGENTS}
+    print(f"\033[1mBackend: {BACKEND}\033[0m")
     print("Ticket -> Analyst -> Planner -> Implementer -> Reviewer (empty line or 'exit' to exit)")
     while True:
         try:
@@ -131,21 +170,10 @@ async def main():
         if ticket in ("", "exit"):
             break
 
-        analysis = await analyst.run(ticket, session=sessions["Analyst"])
-        show("Analyst", analysis.text)
-
-        plan = await planner.run(analysis.text, session=sessions["Planner"])
-        show("Planner", plan.text)
-
-        code = await implementer.run(plan.text, session=sessions["Implementer"])
-        show("Implementer", code.text)
-
-        # The reviewer needs the original ticket, not only the code, to judge adequacy.
-        review = await reviewer.run(
-            f"Original ticket:\n{ticket}\n\nCode to review:\n{code.text}",
-            session=sessions["Reviewer"],
-        )
-        show("Reviewer", review.text)
+        try:
+            await run_pipeline(ticket, sessions)
+        except Exception as error:
+            show_error(error)
 
 
 asyncio.run(main())
