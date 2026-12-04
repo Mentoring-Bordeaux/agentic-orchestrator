@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ServiceDefaults\AgenticOrchestrator.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\Workflow\Workflow.csproj" />
   </ItemGroup>
 
 </Project>

@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Workflow\Workflow.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="Samples\sample-ticket.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
