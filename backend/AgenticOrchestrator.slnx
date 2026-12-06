@@ -10,4 +10,7 @@
   <Folder Name="/src/ServiceDefaults/">
     <Project Path="src/ServiceDefaults/AgenticOrchestrator.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Workflow.Tests/Workflow.Tests.csproj" />
+  </Folder>
 </Solution>
