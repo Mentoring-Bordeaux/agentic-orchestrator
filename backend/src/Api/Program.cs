@@ -23,6 +23,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapDefaultEndpoints();
+app.MapAuthEndpoints();
 app.MapWorkflowEndpoints();
 
 // Returns a simple message to the frontend.
