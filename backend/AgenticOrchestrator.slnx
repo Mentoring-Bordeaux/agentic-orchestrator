@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Api/Api.csproj" />
+    <Project Path="src/Workflow/Workflow.csproj" />
+    <Project Path="src/Workflow.ConsoleRunner/Workflow.ConsoleRunner.csproj" />
   </Folder>
   <Folder Name="/src/AppHost/">
     <Project Path="src/AppHost/AgenticOrchestrator.AppHost.csproj" />

@@ -1,0 +1,9 @@
+{
+  "id": "SAMPLE-1",
+  "title": "Ajouter un endpoint pour récupérer un utilisateur",
+  "description": "L'API doit exposer GET /api/users/{id} et retourner les informations de l'utilisateur demandé.",
+  "acceptanceCriteria": [
+    "Retourne un statut 200 et les informations au format JSON si l'utilisateur existe.",
+    "Retourne un statut 404 si l'utilisateur n'existe pas."
+  ]
+}
