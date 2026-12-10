@@ -10,4 +10,9 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ServiceDefaults\AgenticOrchestrator.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\Workflow\Workflow.csproj" />
+  </ItemGroup>
+
 </Project>
