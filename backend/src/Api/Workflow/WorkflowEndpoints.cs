@@ -42,7 +42,8 @@ public static class WorkflowEndpoints
             return Results.Ok(result);
         })
         .WithName("RunTicketWorkflow")
-        .WithTags("Workflow");
+        .WithTags("Workflow")
+        .RequireAuthorization();
 
         return endpoints;
     }
