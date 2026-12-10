@@ -13,7 +13,12 @@ var app = builder.Build();
 
 // Order matters: real address -> HTTPS -> who are you? -> are you allowed?
 app.UseForwardedHeaders();
-app.UseHttpsRedirection();
+// Locally the backend is only called through the Nuxt proxy over plain http.
+// Redirecting to https would send the browser straight to the backend and bypass the proxy.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseAuthentication();
 app.UseAuthorization();
 
