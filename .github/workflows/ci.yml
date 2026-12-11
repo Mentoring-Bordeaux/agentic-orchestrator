@@ -1,0 +1,105 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: '22.x'
+  IMAGE_NAME: agentic-orchestrator-api
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Cancel superseded PR runs, but never interrupt a run on main that may be pushing an image.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend (.NET) - Build, Test & Push Image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # OIDC login to Azure, only needed by this job
+    env:
+      # The image is pushed to ACR only on a push to main.
+      PUSH_IMAGE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET (version from backend/global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - name: Restore
+        run: dotnet restore AgenticOrchestrator.slnx
+
+      - name: Build
+        run: dotnet build AgenticOrchestrator.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test AgenticOrchestrator.slnx --configuration Release --no-build --verbosity normal
+
+      - name: Azure Login with OIDC
+        if: env.PUSH_IMAGE == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to Azure Container Registry
+        if: env.PUSH_IMAGE == 'true'
+        run: az acr login --name ${{ vars.AZURE_ACR_NAME }}
+
+      - name: Set up Docker Buildx
+        if: env.PUSH_IMAGE == 'true'
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and Push Backend Image to ACR
+        if: env.PUSH_IMAGE == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: ./backend
+          file: ./backend/src/Api/Dockerfile
+          push: true
+          tags: ${{ vars.AZURE_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  frontend:
+    name: Frontend (Nuxt) - Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build

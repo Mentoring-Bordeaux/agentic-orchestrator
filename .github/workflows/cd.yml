@@ -1,0 +1,58 @@
+name: Continuous Deployment
+
+on:
+  # Automatic: deploy as soon as the CI workflow ("Continuous Integration", ci.yml)
+  # finishes on main. The job below only runs if that CI run succeeded on a push.
+  workflow_run:
+    workflows: ["Continuous Integration"]
+    types: [completed]
+    branches: [main]
+  # Manual fallback: redeploy a given image (or the current commit's image).
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'ACR image tag to deploy (commit SHA pushed by the CI). Empty = SHA of the selected branch.'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cd-backend
+  cancel-in-progress: false
+
+env:
+  IMAGE_NAME: agentic-orchestrator-api
+
+jobs:
+  deploy-application:
+    name: Deploy Backend to Azure Container Apps
+    runs-on: ubuntu-latest
+    # workflow_run fires on every completed CI run (including failures and PRs):
+    # only deploy after a successful CI run triggered by a push to main,
+    # which is the only case where ci.yml pushes the image to ACR.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    env:
+      IMAGE_TAG: ${{ github.event.workflow_run.head_sha || inputs.release_tag || github.sha }}
+
+    steps:
+      - name: Azure Login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Backend Container App
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          acrName: ${{ vars.AZURE_ACR_NAME }}
+          containerAppName: ${{ vars.AZURE_BACKEND_CONTAINER_APP }}
+          resourceGroup: ${{ vars.AZURE_RESOURCE_GROUP }}
+          imageToDeploy: ${{ vars.AZURE_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
