@@ -1,5 +1,5 @@
 .env
-.env.*
+.env
 !.env.example
 *.pfx
 *.pem
@@ -14,4 +14,7 @@
 .DS_Store
 Thumbs.db
 
+.venv
+
 .aspire/
+__pycache__
