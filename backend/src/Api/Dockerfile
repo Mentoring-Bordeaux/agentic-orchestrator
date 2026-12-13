@@ -5,6 +5,7 @@ WORKDIR /src
 COPY global.json ./
 COPY src/Api/Api.csproj src/Api/
 COPY src/ServiceDefaults/AgenticOrchestrator.ServiceDefaults.csproj src/ServiceDefaults/
+COPY src/Workflow/Workflow.csproj src/Workflow/
 RUN dotnet restore src/Api/Api.csproj
 
 COPY src/ src/
