@@ -2,11 +2,6 @@ name: Continuous Deployment
 
 on:
   workflow_dispatch:
-    inputs:
-      run_id:
-        description: 'ID of the CI run on main to release (number at the end of the run URL). Deploys that run''s backend image and frontend artifact.'
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -24,6 +19,7 @@ jobs:
   deploy-backend:
     name: Deploy Backend to Azure Container Apps
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Azure Login with OIDC
         uses: azure/login@v3
@@ -38,18 +34,32 @@ jobs:
           acrName: ${{ vars.AZURE_ACR_NAME }}
           containerAppName: ${{ vars.AZURE_BACKEND_CONTAINER_APP }}
           resourceGroup: ${{ vars.AZURE_RESOURCE_GROUP }}
-          imageToDeploy: ${{ vars.AZURE_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ inputs.run_id }}
+          imageToDeploy: ${{ vars.AZURE_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
 
   deploy-frontend:
     name: Deploy Frontend to Azure Static Web Apps
     runs-on: ubuntu-latest
     steps:
+      - name: Find CI run for this commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --commit "$GITHUB_SHA" --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId')
+          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
+            echo "::error::No successful CI run found for $GITHUB_SHA. Run CI on this commit first."
+            exit 1
+          fi
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+
       - name: Download frontend build from CI
         uses: actions/download-artifact@v8
         with:
           name: frontend-output
           path: frontend/.output
-          run-id: ${{ inputs.run_id }}
+          run-id: ${{ steps.ci.outputs.run_id }}
           github-token: ${{ github.token }}
 
       - name: Deploy frontend Static Web App
@@ -58,5 +68,4 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           action: upload
           skip_app_build: true
-          app_location: frontend
-          output_location: .output/public
+          app_location: frontend/.output/public
