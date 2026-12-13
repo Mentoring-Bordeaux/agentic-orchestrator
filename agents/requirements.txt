@@ -1,0 +1,5 @@
+agent-framework-core==1.26.0
+agent-framework-foundry==1.16.2
+agent-framework-ollama==1.0.0b261112
+azure-identity==1.27.0
+python-dotenv==1.2.4

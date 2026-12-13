@@ -48,6 +48,41 @@ The run then stops and waits for you. You look over the work in the portal, and 
 
 The goal is to start the whole platform with a single Aspire command. We'll add the exact steps here once the project skeleton is in place.
 
+### Agents prototype (CLI)
+
+`agents/agents.py` runs the four agents (Analyst → Planner → Implementer → Reviewer) as a chat in the terminal. It needs Python 3.12+.
+
+From the repository root:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r agents/requirements.txt
+cp -n agents/.env.example agents/.env   # -n: never overwrites an existing .env
+```
+
+Then pick a model backend.
+
+**Microsoft Foundry (cloud).** Each team member uses their own Foundry project, so usage is billed to their own Azure credit:
+
+1. On [ai.azure.com](https://ai.azure.com), create a project and deploy a model (e.g. `gpt-4.1-mini`).
+2. In `agents/.env`, set `FOUNDRY_PROJECT_ENDPOINT` (project Overview page) and `FOUNDRY_MODEL` (the deployment name, as shown in Models → Deployments).
+3. Sign in with `az login`. No API key is needed: access goes through your Azure account, which needs the **Foundry User** role on the resource.
+
+**Ollama (local, free).** Leave `FOUNDRY_PROJECT_ENDPOINT` empty in `agents/.env`, install [Ollama](https://ollama.com), then:
+
+```bash
+ollama pull qwen2.5:3b
+ollama serve   # only if the server is not already running (the Linux installer sets it up as a service)
+```
+
+Run it:
+
+```bash
+.venv/bin/python agents/agents.py
+```
+
+The first line shows which backend is in use. Type a ticket at the `>` prompt; an empty line or `exit` quits.
+
 ## What this project won't do
 
 - It won't replace GitHub or Azure DevOps. It plugs into them.
