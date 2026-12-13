@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ middleware: 'auth' })
+
 interface WorkflowRunResponse {
   analysis: { summary: string, questions: string[] }
   plan: { steps: string[] }

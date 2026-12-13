@@ -48,6 +48,60 @@ The run then stops and waits for you. You look over the work in the portal, and 
 
 The goal is to start the whole platform with a single Aspire command. We'll add the exact steps here once the project skeleton is in place.
 
+## GitHub authentication
+
+Users sign in with their GitHub account. The backend handles the whole OAuth flow: the browser never sees the GitHub token, which stays inside an encrypted session cookie (`ao.session`, valid for 8 hours). The frontend only relays `/api/auth/*` to the backend.
+
+| Route | Purpose |
+|---|---|
+| `GET /api/auth/login?returnUrl=/tickets` | Redirects to GitHub |
+| `GET /api/auth/callback` | GitHub redirects back here (handled by the backend) |
+| `GET /api/auth/me` | Current user (`401` if nobody is signed in) |
+| `POST /api/auth/logout` | Ends the session |
+
+`POST /api/workflow/run` requires a signed-in user, and the `/tickets` page redirects to `/login` otherwise.
+
+### Local setup (once per developer)
+
+1. **Get the Client ID and Client Secret** of the development GitHub App (`agentic-orchestrator-dev`) from a teammate, through a private channel. Never put them in Git, an issue or a public channel.
+2. **Store them in the backend user secrets**:
+
+   ```bash
+   cd backend/src/Api
+   dotnet user-secrets set "GitHub:ClientId" "<client id>"
+   dotnet user-secrets set "GitHub:ClientSecret" "<client secret>"
+   ```
+
+   They are saved on your machine (`~/.microsoft/usersecrets/`), outside the repository.
+3. **Run the project** from `backend/` with `dotnet run --project src/AppHost`, then open <http://localhost:3000>.
+
+> The frontend must stay on **port 3000** (fixed in `AppHost.cs`): GitHub only sends users back to the registered callback URL.
+
+### Creating the GitHub App (organization admin)
+
+Create it in *Settings → Developer settings → GitHub Apps → New GitHub App*, once per environment (dev, prod).
+
+| Setting | Value |
+|---|---|
+| Name | `agentic-orchestrator-dev` (must be unique on GitHub) |
+| Homepage URL | `http://localhost:3000` |
+| Redirect URI (callback URL) | `http://localhost:3000/api/auth/callback` |
+| Expire user authorization tokens | checked |
+| Webhook → Active | unchecked |
+| Repository permissions | Metadata: read; Contents, Issues, Pull requests: read and write |
+| Where it can be installed | Only on this account, then install it on the `agentic-orchestrator` repository |
+
+For production, create a separate App with the Azure URLs as callback URL and its own secret.
+
+### Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `GitHub App is not configured` when the API starts | The user secrets are missing: redo step 2. |
+| GitHub shows `redirect_uri is not associated with this application` | The callback URL in the GitHub App does not match: it must be exactly `http://localhost:3000/api/auth/callback`. |
+| `401` on `/api/auth/me` | Nobody is signed in: use the sign-in button in the header. |
+| Sign-in works but the repository list is empty (coming with #38) | The GitHub App is not installed on the organization or repository. |
+
 ## What this project won't do
 
 - It won't replace GitHub or Azure DevOps. It plugs into them.
