@@ -84,7 +84,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   frontend:
-    name: Frontend (Nuxt) - Build
+    name: Frontend (Nuxt) - Build & Push
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -108,6 +108,7 @@ jobs:
         run: npm run generate
 
       - name: Upload frontend build
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v7
         with:
           name: frontend-output
