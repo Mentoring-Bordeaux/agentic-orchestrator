@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 env:
-  NODE_VERSION: '22.x'
+  NODE_VERSION: '24.x'
   IMAGE_NAME: agentic-orchestrator-api
 
 permissions:
@@ -76,7 +76,9 @@ jobs:
           context: ./backend
           file: ./backend/src/Api/Dockerfile
           push: true
-          tags: ${{ vars.AZURE_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          tags: |
+            ${{ vars.AZURE_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.run_id }}
+            ${{ vars.AZURE_ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -103,3 +105,11 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Upload frontend build
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-output
+          path: frontend/.output
+          include-hidden-files: true
+          retention-days: 30
