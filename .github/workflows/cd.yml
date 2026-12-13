@@ -24,6 +24,7 @@ jobs:
   deploy-backend:
     name: Deploy Backend to Azure Container Apps
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Azure Login with OIDC
         uses: azure/login@v3
@@ -58,5 +59,4 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           action: upload
           skip_app_build: true
-          app_location: frontend
-          output_location: .output/public
+          app_location: frontend/.output/public
