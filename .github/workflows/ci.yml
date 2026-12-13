@@ -83,8 +83,35 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  frontend:
+  frontend-build:
     name: Frontend (Nuxt) - Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run generate
+
+  frontend-push:
+    name: Frontend (Nuxt) - Push artifact
+    needs: frontend-build
+    # Manual runs only, like backend-push.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     defaults:
       run:
