@@ -66,7 +66,7 @@ public static class GitHubAuthenticationExtensions
             {
                 options.ClientId = settings.ClientId;
                 options.ClientSecret = settings.ClientSecret;
-                options.Path = CallbackPath;
+                options.CallbackPath = CallbackPath;
 
                 // Keep the GitHub token (ghu_...) inside the encrypted cookie: needed for #38 / #39.
                 options.SaveTokens = true;

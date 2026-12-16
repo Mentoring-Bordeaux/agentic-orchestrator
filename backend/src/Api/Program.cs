@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddGitHubAuthentication();
 builder.Services.AddGitHubRepositoryServices();
+builder.Services.AddGitHubTicketServices();
 builder.Services.AddWorkflow();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -32,6 +33,7 @@ if (app.Environment.IsDevelopment())
 app.MapDefaultEndpoints();
 app.MapAuthEndpoints();
 app.MapGitHubRepositoryEndpoints();
+app.MapGitHubTicketEndpoints();
 app.MapWorkflowEndpoints();
 
 // Returns a simple message to the frontend.
