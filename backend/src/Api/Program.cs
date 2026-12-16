@@ -1,9 +1,11 @@
 using Api.Auth;
+using Api.GitHub;
 using Api.Workflow;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddGitHubAuthentication();
+builder.Services.AddGitHubRepositoryServices();
 builder.Services.AddWorkflow();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -29,6 +31,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapDefaultEndpoints();
 app.MapAuthEndpoints();
+app.MapGitHubRepositoryEndpoints();
 app.MapWorkflowEndpoints();
 
 // Returns a simple message to the frontend.

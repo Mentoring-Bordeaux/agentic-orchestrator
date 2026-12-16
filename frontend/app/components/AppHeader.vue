@@ -17,6 +17,7 @@ function signIn() {
     <nav class="nav">
       <NuxtLink to="/" class="nav-link">Home</NuxtLink>
       <NuxtLink to="/about" class="nav-link">About</NuxtLink>
+      <NuxtLink v-if="isAuthenticated" to="/repositories" class="nav-link">Repositories</NuxtLink>
       <NuxtLink to="/tickets" class="nav-link">Tickets</NuxtLink>
     </nav>
 
