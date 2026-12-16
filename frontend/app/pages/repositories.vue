@@ -21,6 +21,7 @@ interface RepositoryPage {
 const page = ref(1)
 const searchInput = ref('')
 const search = ref('')
+const route = useRoute()
 
 // useFetch forwards the incoming session cookie during server rendering.
 const { data, pending, error, refresh } = await useFetch<RepositoryPage>(
@@ -42,10 +43,17 @@ const lastVisibleRepository = computed(() => {
   if (!data.value) return 0
   return Math.min(data.value.page * data.value.pageSize, data.value.totalCount)
 })
+
+function ticketsPath(repository: GitHubRepository) {
+  const [owner, name] = repository.fullName.split('/')
+  return `/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/tickets`
+}
 </script>
 
 <template>
-  <main class="container repositories-page">
+  <NuxtPage v-if="route.params.owner" />
+
+  <main v-else class="container repositories-page">
     <h1>Choisir un dépôt GitHub</h1>
     <p class="intro">Sélectionne un dépôt pour consulter ses tickets.</p>
 
@@ -88,14 +96,12 @@ const lastVisibleRepository = computed(() => {
           <p class="description">
             {{ repository.description || 'Aucune description.' }}
           </p>
-          <a
+          <NuxtLink
             class="tickets-link"
-            :href="`${repository.htmlUrl}/issues`"
-            target="_blank"
-            rel="noopener noreferrer"
+            :to="ticketsPath(repository)"
           >
-            Ouvrir les tickets sur GitHub
-          </a>
+            Voir les tickets
+          </NuxtLink>
         </li>
       </ul>
 
